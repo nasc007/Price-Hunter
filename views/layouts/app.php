@@ -45,8 +45,8 @@ $produtosAtivo = str_starts_with(Url::path(), '/produtos');
                 <a class="nav-link<?= $produtosAtivo ? ' is-active' : '' ?>" href="<?= e(Url::to('/produtos')) ?>"<?= $produtosAtivo ? ' aria-current="page"' : '' ?>>
                     <i class="bi bi-box-seam"></i> Produtos
                 </a>
-                <a class="nav-link<?= str_starts_with(Url::path(), '/produtos/') && str_ends_with(Url::path(), '/comparar') ? ' is-active' : '' ?>" href="<?= e(Url::to('/produtos')) ?>">
-                    <i class="bi bi-tags"></i> Comparar preços
+                <a class="nav-link<?= str_starts_with(Url::path(), '/produtos/') && (str_ends_with(Url::path(), '/comparar') || str_ends_with(Url::path(), '/shopee')) ? ' is-active' : '' ?>" href="<?= e(Url::to('/produtos')) ?>">
+                    <i class="bi bi-tags"></i> Ofertas e pesquisa
                 </a>
                 <p class="nav-label">Análise</p>
                 <span class="nav-link is-disabled" title="Histórico e gráficos na Fase 6">

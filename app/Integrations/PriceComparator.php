@@ -32,6 +32,8 @@ final class PriceComparator
             $match = self::matchAttributes($offer['atributos_match'] ?? null);
             $matchByInvalidGtin = $gtinStatus === 'invalido' && ($match['metodo'] ?? '') === 'ean';
             $offer['correspondencia_score'] = $score;
+            $offer['confirmada_manualmente'] = ($match['metodo'] ?? '') === 'manual'
+                && ($match['confirmado_pelo_usuario'] ?? false) === true;
             $offer['identificacao_validada'] = $score >= self::MINIMUM_MATCH_SCORE
                 && $score <= 100
                 && !$matchByInvalidGtin;

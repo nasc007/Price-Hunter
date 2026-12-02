@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
+use App\Controllers\OfertaController;
 use App\Controllers\PerfilController;
 use App\Controllers\ProdutoController;
 use App\Core\Router;
@@ -22,6 +23,8 @@ return static function (Router $router): void {
     $router->get('/produtos/novo', [ProdutoController::class, 'novo'], [AuthMiddleware::class]);
     $router->post('/produtos', [ProdutoController::class, 'criar'], [AuthMiddleware::class]);
     $router->get('/produtos/{id}/comparar', [ProdutoController::class, 'comparar'], [AuthMiddleware::class]);
+    $router->get('/produtos/{id}/shopee', [OfertaController::class, 'shopee'], [AuthMiddleware::class]);
+    $router->post('/produtos/{id}/ofertas/shopee', [OfertaController::class, 'registrarShopee'], [AuthMiddleware::class]);
     $router->get('/produtos/{id}/editar', [ProdutoController::class, 'editar'], [AuthMiddleware::class]);
     $router->post('/produtos/{id}', [ProdutoController::class, 'atualizar'], [AuthMiddleware::class]);
     $router->post('/produtos/{id}/status', [ProdutoController::class, 'alterarStatus'], [AuthMiddleware::class]);

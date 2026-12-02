@@ -217,8 +217,91 @@ try {
         $comparisonPage['status'] === 200
         && str_contains($comparisonPage['body'], 'Comparador de ofertas')
         && str_contains($comparisonPage['body'], 'Nenhuma oferta foi registrada')
-        && str_contains($comparisonPage['body'], 'Menor custo por condição'),
+        && str_contains($comparisonPage['body'], 'Menor custo por condição')
+        && str_contains($comparisonPage['body'], 'Pesquisar e registrar na Shopee'),
         'comparador protegido mostra estado vazio sem inventar ofertas'
+    );
+
+    $shopeePage = $owner->request('GET', $base . '/produtos/' . $productId . '/shopee');
+    fase2Check(
+        $shopeePage['status'] === 200
+        && str_contains($shopeePage['body'], 'Abrir busca pública da Shopee')
+        && str_contains($shopeePage['body'], 'Mini%20GT')
+        && str_contains($shopeePage['body'], 'O Price Hunter não lê a página'),
+        'fluxo Shopee gera busca assistida sem consultar nem ler a página'
+    );
+
+    $invalidShopeeOffer = $owner->follow('POST', $base . '/produtos/' . $productId . '/ofertas/shopee', [
+        '_csrf' => fase2Csrf($shopeePage['body']),
+        'titulo' => 'Anúncio de teste',
+        'url' => 'https://example.test/anuncio',
+        'loja' => 'Loja de teste',
+        'preco' => '259.90',
+        'frete' => '10.00',
+        'frete_status' => 'confirmado',
+        'desconto' => '0.00',
+        'condicao' => 'novo',
+        'disponibilidade' => 'disponivel',
+        'confirmar_produto' => '1',
+    ]);
+    $shopeeOfferCount = $pdo->prepare(
+        'SELECT COUNT(*) FROM ofertas WHERE produto_id = :produto_id AND usuario_id = :usuario_id'
+    );
+    $shopeeOfferCount->execute(['produto_id' => $productId, 'usuario_id' => $ownerId]);
+    fase2Check(
+        str_contains($invalidShopeeOffer['body'], 'link HTTPS do anúncio na Shopee Brasil')
+        && (int) $shopeeOfferCount->fetchColumn() === 0,
+        'formulário rejeita link de oferta fora do domínio Shopee'
+    );
+
+    $shopeePage = $owner->request('GET', $base . '/produtos/' . $productId . '/shopee');
+    $shopeeSaved = $owner->follow('POST', $base . '/produtos/' . $productId . '/ofertas/shopee', [
+        '_csrf' => fase2Csrf($shopeePage['body']),
+        'titulo' => 'Mini GT Ford Mustang 1:64',
+        'url' => 'https://shopee.com.br/Mini-GT-Ford-Mustang-i.12345.67890',
+        'loja' => 'Miniaturas Brasil',
+        'preco' => '259.90',
+        'frete' => '10.00',
+        'frete_status' => 'confirmado',
+        'desconto' => '0.00',
+        'condicao' => 'novo',
+        'disponibilidade' => 'disponivel',
+        'confirmar_produto' => '1',
+    ]);
+    $shopeeOfferCount->execute(['produto_id' => $productId, 'usuario_id' => $ownerId]);
+    $historyCount = $pdo->prepare(
+        'SELECT COUNT(*) FROM historico_precos WHERE produto_id = :produto_id AND usuario_id = :usuario_id'
+    );
+    $historyCount->execute(['produto_id' => $productId, 'usuario_id' => $ownerId]);
+    fase2Check(
+        str_contains($shopeeSaved['body'], 'Conferida manualmente')
+        && str_contains($shopeeSaved['body'], 'R$ 269,90')
+        && (int) $shopeeOfferCount->fetchColumn() === 1
+        && (int) $historyCount->fetchColumn() === 1,
+        'oferta Shopee confirmada é salva, comparável e registrada no histórico'
+    );
+
+    $shopeePage = $owner->request('GET', $base . '/produtos/' . $productId . '/shopee');
+    $shopeeUpdated = $owner->follow('POST', $base . '/produtos/' . $productId . '/ofertas/shopee', [
+        '_csrf' => fase2Csrf($shopeePage['body']),
+        'titulo' => 'Mini GT Ford Mustang 1:64',
+        'url' => 'https://shopee.com.br/Mini-GT-Ford-Mustang-i.12345.67890',
+        'loja' => 'Miniaturas Brasil',
+        'preco' => '249.90',
+        'frete' => '10.00',
+        'frete_status' => 'confirmado',
+        'desconto' => '0.00',
+        'condicao' => 'novo',
+        'disponibilidade' => 'disponivel',
+        'confirmar_produto' => '1',
+    ]);
+    $shopeeOfferCount->execute(['produto_id' => $productId, 'usuario_id' => $ownerId]);
+    $historyCount->execute(['produto_id' => $productId, 'usuario_id' => $ownerId]);
+    fase2Check(
+        str_contains($shopeeUpdated['body'], 'R$ 259,90')
+        && (int) $shopeeOfferCount->fetchColumn() === 1
+        && (int) $historyCount->fetchColumn() === 2,
+        'conferir novamente o mesmo anúncio atualiza a oferta e acrescenta histórico'
     );
 
     $marketplaceId = (int) $pdo->query(
@@ -348,11 +431,13 @@ try {
     $otherList = $other->request('GET', $base . '/produtos');
     $forbiddenEdit = $other->request('GET', $base . '/produtos/' . $productId . '/editar');
     $forbiddenCompare = $other->request('GET', $base . '/produtos/' . $productId . '/comparar');
+    $forbiddenShopee = $other->request('GET', $base . '/produtos/' . $productId . '/shopee');
     fase2Check(
         !str_contains($otherList['body'], 'Mini GT Mustang atualizado')
         && $forbiddenEdit['status'] === 404
-        && $forbiddenCompare['status'] === 404,
-        'usuário não lista, edita ou compara produto de outra conta'
+        && $forbiddenCompare['status'] === 404
+        && $forbiddenShopee['status'] === 404,
+        'usuário não lista, edita, compara ou registra oferta de produto alheio'
     );
 
     $deletePage = $owner->request('GET', $base . '/produtos');

@@ -94,14 +94,15 @@ C:\php\php-8\php.exe tests\fase3_smoke.php
 ]
 ```
 
-- Shopee permanece pendente: a Open Platform exige aplicativo e autorização conforme o tipo de catálogo/loja. Sem acesso concedido e sem escopo confirmado, não há driver, scraping nem busca pública simulada.
+- Shopee tem fluxo assistido: a aplicação monta a busca pública, mas não lê nem raspa os resultados. O usuário seleciona um anúncio, confere os dados e salva uma oferta manual, registrada com a hora da conferência.
+- O preço, a condição e a disponibilidade precisam ser confirmados pelo usuário. Frete desconhecido permanece sem total comparável; frete grátis só é salvo quando selecionado explicitamente. A Open Platform continua pendente de autorização para buscas automáticas.
 - O cron continua deliberadamente sem executar consultas nem gravar ofertas. Credenciais configuradas, por si só, não iniciam pesquisas.
 
 | Fonte | O que configurar |
 | --- | --- |
 | Mercado Livre | Não integrado nesta etapa; é necessário implementar e registrar um driver antes de consultar. |
 | Amazon Brasil | Creators API: Credential ID, Credential Secret, versão e Partner Tag no `.env`. A antiga PA-API 5 não é usada. |
-| Shopee Brasil | Aplicativo aprovado e autorização para o catálogo adequado; integração pendente. |
+| Shopee Brasil | Pesquisa pública assistida, sem leitura automática. Aplicativo aprovado é necessário para automatizar buscas pela Open Platform. |
 | Lojas independentes e de colecionáveis | Feed JSON local ou API, com autorização explícita do lojista. |
 | E-mail | Servidor SMTP na Fase 8. |
 | WhatsApp | Provedor oficial autorizado na Fase 8. |
@@ -111,6 +112,7 @@ C:\php\php-8\php.exe tests\fase3_smoke.php
 - Cada produto tem uma tela **Comparar preços**, acessível pela lista de produtos. Ela apresenta somente ofertas ativas pertencentes à conta autenticada.
 - O ranking considera apenas ofertas com correspondência de produto de pelo menos 70%, disponibilidade confirmada, moeda BRL e total coerente com preço, frete e desconto. Os menores custos são separados por condição (novo, usado ou recondicionado), sem misturar produtos em estados diferentes.
 - Frete desconhecido ou indisponível não é tratado como grátis nem entra no ranking. O total só é exibido como confirmado quando os componentes conferem.
+- O fluxo assistido da Shopee abre uma busca pré-preenchida. Após conferir um anúncio, o usuário informa manualmente os valores e confirma que correspondem ao produto. Reenviar o mesmo link atualiza a oferta e registra um novo ponto no histórico.
 - O EAN/GTIN informado no cadastro é validado pelo tamanho e dígito verificador. Respostas de fontes com GTIN inválido são rejeitadas, e identificadores inválidos não são usados para correspondência exata. Ofertas sem condição conhecida também ficam fora do ranking.
 - A tela compara apenas ofertas já registradas no banco. Como o cron e a persistência de integrações ainda não estão ativos, pode não haver resultados; nenhum preço é simulado.
 

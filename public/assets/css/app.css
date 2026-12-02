@@ -606,6 +606,39 @@ input { font: inherit; }
 
 .comparison-table { min-width: 1050px; }
 
+.page-head-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.assisted-search-panel {
+    display: grid;
+    gap: 14px;
+    border-color: #f0d7a4;
+    background: linear-gradient(135deg, #fff, #fffaf0);
+}
+
+.assisted-search-panel h2 { font-size: 1.15rem; }
+.assisted-search-panel p { margin: 6px 0 14px; }
+
+.assisted-offer-form { max-width: 100%; }
+
+.comparison-confirm {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    color: var(--text);
+    font-weight: 700;
+}
+
+.comparison-confirm input {
+    width: 18px;
+    height: 18px;
+    margin-top: 2px;
+    flex: 0 0 auto;
+}
+
 @media (min-width: 768px) {
     .page { padding: 8px 28px 40px; }
     .page-head {

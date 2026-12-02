@@ -51,7 +51,12 @@ $money = static function (mixed $value, string $currency): string {
             valor máximo: <?= e(Format::money($produto['valor_maximo'] ?? null)) ?>.
         </p>
     </div>
-    <a class="btn btn-line" href="<?= e(Url::to('/produtos')) ?>">Voltar aos produtos</a>
+    <div class="page-head-actions">
+        <a class="btn btn-gold" href="<?= e(Url::to('/produtos/' . (int) $produto['id'] . '/shopee')) ?>">
+            <i class="bi bi-search"></i> Pesquisar e registrar na Shopee
+        </a>
+        <a class="btn btn-line" href="<?= e(Url::to('/produtos')) ?>">Voltar aos produtos</a>
+    </div>
 </section>
 
 <section class="panel comparison-summary">
@@ -98,7 +103,7 @@ $money = static function (mixed $value, string $currency): string {
         <div class="empty">
             <i class="bi bi-search"></i>
             <p>Nenhuma oferta foi registrada para este produto.</p>
-            <p>As integrações ainda não gravaram resultados; não há preços a comparar.</p>
+            <p>Pesquise na Shopee e registre uma oferta após conferir os dados manualmente.</p>
         </div>
     <?php else: ?>
         <div class="table-wrap">
@@ -139,7 +144,9 @@ $money = static function (mixed $value, string $currency): string {
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <?php if ($oferta['identificacao_validada']): ?>
+                                <?php if ($oferta['confirmada_manualmente']): ?>
+                                    <span class="pill pill-ready">Conferida manualmente</span>
+                                <?php elseif ($oferta['identificacao_validada']): ?>
                                     <span class="pill pill-ready">Produto conferido · <?= (int) $oferta['correspondencia_score'] ?>%</span>
                                 <?php else: ?>
                                     <span class="pill"><?= e((string) $oferta['identificacao_mensagem']) ?></span>
